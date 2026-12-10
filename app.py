@@ -4,6 +4,24 @@ from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
 import chromadb
 from google import genai
+import time
+from google.genai import errors
+
+MODELS = ["gemini-3.6-flash"]  # use the model names you already have
+
+def ask_with_retry(client, prompt, tries=3):
+    for model in MODELS:
+        for attempt in range(tries):
+            try:
+                response = client.models.generate_content(
+                    model=model, contents=prompt
+                )
+                return response.text
+            except errors.ServerError as e:
+                if e.code != 503:
+                    raise              # a different problem, don't hide it
+                time.sleep(2 ** attempt)   # wait 1s, 2s, 4s, then retry
+    return "The AI service is busy right now. Please try again in a minute."
 
 # PAGE SETUP — this controls the browser tab and overall layout
 
@@ -154,11 +172,7 @@ CONTEXT:
 QUESTION:
 {question}
 """
-    response = client.models.generate_content(
-        model="gemini-3.6-flash",
-        contents=prompt,
-    )
-    return response.text
+    return ask_with_retry(client, prompt)
 
 # THE APP FLOW — upload, process, ask
 
