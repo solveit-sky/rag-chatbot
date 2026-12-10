@@ -7,7 +7,7 @@ from google import genai
 import time
 from google.genai import errors
 
-MODELS = ["gemini-3.6-flash"]  # use the model names you already have
+MODELS = ["gemini-3.6-flash", "gemini-3.5-flash"]  # use the model names you already have
 
 def ask_with_retry(client, prompt, tries=5):
     for model in MODELS:
