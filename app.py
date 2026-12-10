@@ -9,7 +9,7 @@ from google.genai import errors
 
 MODELS = ["gemini-3.6-flash"]  # use the model names you already have
 
-def ask_with_retry(client, prompt, tries=3):
+def ask_with_retry(client, prompt, tries=5):
     for model in MODELS:
         for attempt in range(tries):
             try:
